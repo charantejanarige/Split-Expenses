@@ -1,21 +1,20 @@
 // src/components/ProtectedRoute.js
-import React from 'react';
-import { useNavigate } from 'react-router-dom';
+import React, { useEffect } from 'react';
+import { Navigate } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import useAuth from './useAuth';
 
 const ProtectedRoute = ({ children }) => {
   const { isAuthenticated } = useAuth();
-  const navigate = useNavigate();
+
+  useEffect(() => {
+    if (!isAuthenticated) {
+      toast.info("🔐 Please login or sign up to access this feature.");
+    }
+  }, [isAuthenticated]);
 
   if (!isAuthenticated) {
-    toast.info("🔐 Please login or sign up to access this page", {
-      position: "top-center",
-      autoClose: 3000,
-    });
-
-    navigate("/login");
-    return null;
+    return <Navigate to="/login" />;
   }
 
   return children;

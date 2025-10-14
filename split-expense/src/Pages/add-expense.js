@@ -1,4 +1,4 @@
-// src/Pages/AddExpense.js
+// src/Pages/add-expense.js
 import React, { useState } from 'react';
 import '../styles/add-expense.css';
 
@@ -7,31 +7,47 @@ const AddExpense = () => {
   const [amount, setAmount] = useState('');
   const [paidBy, setPaidBy] = useState('');
   const [participants, setParticipants] = useState([]);
+  const [selectedParticipants, setSelectedParticipants] = useState([]);
+  const [newParticipant, setNewParticipant] = useState('');
   const [expenses, setExpenses] = useState([]);
   const [balances, setBalances] = useState({});
 
-  const allUsers = ['Ravi', 'Priya', 'Aman'];
+  const handleAddParticipant = () => {
+    if (
+      newParticipant &&
+      !participants.includes(newParticipant.trim())
+    ) {
+      const trimmed = newParticipant.trim();
+      setParticipants([...participants, trimmed]);
+      setSelectedParticipants([...selectedParticipants, trimmed]);
+      setNewParticipant('');
+    }
+  };
 
-  const handleParticipantChange = (e) => {
-    const { value, checked } = e.target;
-    if (checked) {
-      setParticipants([...participants, value]);
+  const handleCheckboxChange = (name) => {
+    if (selectedParticipants.includes(name)) {
+      setSelectedParticipants(
+        selectedParticipants.filter((p) => p !== name)
+      );
     } else {
-      setParticipants(participants.filter((p) => p !== value));
+      setSelectedParticipants([...selectedParticipants, name]);
     }
   };
 
   const handleAddExpense = () => {
     const amt = parseFloat(amount);
-    if (!title || !amt || !paidBy || participants.length === 0) return alert("Fill all fields");
+    if (!title || !amt || !paidBy || selectedParticipants.length === 0) {
+      alert('Please fill all fields and add/select participants.');
+      return;
+    }
 
-    const share = parseFloat((amt / participants.length).toFixed(2));
-    const newBalances = { ...balances };
+    const share = parseFloat((amt / selectedParticipants.length).toFixed(2));
+    const updatedBalances = { ...balances };
 
-    participants.forEach((person) => {
+    selectedParticipants.forEach((person) => {
       if (person !== paidBy) {
-        newBalances[person] = (newBalances[person] || 0) - share;
-        newBalances[paidBy] = (newBalances[paidBy] || 0) + share;
+        updatedBalances[person] = (updatedBalances[person] || 0) - share;
+        updatedBalances[paidBy] = (updatedBalances[paidBy] || 0) + share;
       }
     });
 
@@ -39,20 +55,19 @@ const AddExpense = () => {
       title,
       amount: amt,
       paidBy,
-      participants,
+      participants: selectedParticipants,
     };
 
     setExpenses([...expenses, newExpense]);
-    setBalances(newBalances);
+    setBalances(updatedBalances);
 
     // Clear form
     setTitle('');
     setAmount('');
     setPaidBy('');
-    setParticipants([]);
+    setSelectedParticipants([]);
   };
 
-  // ✅ Convert balances into friendly text
   const getFriendlySummary = () => {
     const friendly = [];
     const users = Object.keys(balances);
@@ -65,12 +80,13 @@ const AddExpense = () => {
         const net = ((balances[personA] || 0) - (balances[personB] || 0)) / 2;
 
         if (net < 0) {
-          friendly.push(`${personA} owes ${personB} ₹${Math.abs(net).toFixed(2)}`);
+          friendly.push(
+            `${personA} owes ${personB} ₹${Math.abs(net).toFixed(2)}`
+          );
         }
       }
     }
 
-    // Remove duplicates (same pairs repeated)
     return [...new Set(friendly)];
   };
 
@@ -78,6 +94,7 @@ const AddExpense = () => {
     <div className="add-expense-container">
       <div className="left-form">
         <h2>Add Expense</h2>
+
         <input
           type="text"
           placeholder="Expense Title"
@@ -92,28 +109,43 @@ const AddExpense = () => {
         />
         <select value={paidBy} onChange={(e) => setPaidBy(e.target.value)}>
           <option value="">Who Paid?</option>
-          {allUsers.map((user) => (
-            <option key={user} value={user}>{user}</option>
+          {participants.map((person, idx) => (
+            <option key={idx} value={person}>
+              {person}
+            </option>
           ))}
         </select>
 
+        <div className="participant-entry">
+          <input
+            type="text"
+            placeholder="Add participant name"
+            value={newParticipant}
+            onChange={(e) => setNewParticipant(e.target.value)}
+          />
+          <button className="add-btn" onClick={handleAddParticipant}>
+            Add
+          </button>
+        </div>
+
         <div className="participants-checkbox">
-          <label>Participants:</label>
-          {allUsers.map((user) => (
-            <div key={user}>
+          <label>Select Participants:</label>
+          {participants.map((person, idx) => (
+            <div key={idx} className="checkbox-row">
               <input
                 type="checkbox"
-                id={user}
-                value={user}
-                checked={participants.includes(user)}
-                onChange={handleParticipantChange}
+                id={`check-${person}`}
+                checked={selectedParticipants.includes(person)}
+                onChange={() => handleCheckboxChange(person)}
               />
-              <label htmlFor={user}>{user}</label>
+              <label htmlFor={`check-${person}`}>{person}</label>
             </div>
           ))}
         </div>
 
-        <button onClick={handleAddExpense}>Add Expense</button>
+        <button className="submit-btn" onClick={handleAddExpense}>
+          Add Expense
+        </button>
       </div>
 
       <div className="right-summary">

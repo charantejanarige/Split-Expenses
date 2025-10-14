@@ -3,7 +3,7 @@ import { useState } from 'react';
 
 const useAuth = () => {
   // Fake login state (make it false by default)
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [isAuthenticated, setIsAuthenticated] = useState(true);
 
   const login = () => setIsAuthenticated(true);
   const logout = () => setIsAuthenticated(false);
