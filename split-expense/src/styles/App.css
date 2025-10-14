@@ -1,0 +1,9 @@
+.main-content {
+  margin-left: 240px; /* default width of sidebar */
+  padding: 30px;
+  transition: margin-left 0.3s;
+}
+
+.sidebar.closed + .main-content {
+  margin-left: 60px;
+}

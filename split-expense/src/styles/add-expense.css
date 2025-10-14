@@ -1,0 +1,57 @@
+/* src/Pages/AddExpense.css */
+
+.add-expense-container {
+  display: flex;
+  gap: 40px;
+  padding: 40px;
+  font-family: 'Segoe UI', sans-serif;
+}
+
+.left-form, .right-summary {
+  flex: 1;
+  background: #f9f9f9;
+  padding: 30px;
+  border-radius: 8px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+}
+
+.left-form input,
+.left-form select {
+  width: 100%;
+  padding: 12px;
+  margin: 10px 0;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+}
+
+.participants-checkbox {
+  margin: 15px 0;
+}
+
+button {
+  background: #3b82f6;
+  color: white;
+  padding: 12px 20px;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+button:hover {
+  background: #2563eb;
+}
+
+.right-summary ul {
+  list-style: none;
+  padding: 0;
+}
+
+.right-summary li {
+  background: #e0f7fa;
+  margin: 10px 0;
+  padding: 10px 15px;
+  border-left: 4px solid #00796b;
+  border-radius: 5px;
+  font-weight: 500;
+}
